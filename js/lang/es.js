@@ -169,6 +169,11 @@ Cancelar = usar el avance de la CUENTA.`,
     qTip: "Pista para el examen:",
     qRestart: "Reiniciar con preguntas nuevas",
     qAnd: "y",
+    qPct: (ok, bad) => `${ok}% de aciertos · ${bad}% de fallos`,
+    qByMod: "Resultado por módulo",
+    qLvl_good: "Bien", qLvl_mid: "Reforzar un poco", qLvl_low: "Reforzar",
+    qPracticeMod: "Practicar este módulo",
+    qMissed: n => n === 1 ? "La pregunta que fallaste" : `Las ${n} preguntas que fallaste`,
     qSession: (n, bank) => `Esta ronda: ${n} preguntas al azar de un banco de ${bank}. Al reiniciar salen otras.`
   },
 
