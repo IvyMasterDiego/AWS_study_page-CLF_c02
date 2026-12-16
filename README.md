@@ -25,9 +25,33 @@ js/lang/en.js         Lo mismo en inglés, con las mismas claves
 js/sync.js            Cuenta (usuario + contraseña) y avance guardado en la nube con Firebase
 js/firebase-config.js Datos de tu proyecto de Firebase (vacío = sin cuenta, solo este navegador)
 tools/check-lang.js   Comprueba que es.js y en.js tengan las mismas claves
+tests/unit/           Pruebas de la lógica sin navegador (planner, banco de preguntas)
+tests/e2e/            Pruebas de la página completa con Playwright
+tests/e2e/pages/      Page objects: una clase por sección (plan, kit, práctica, cuenta)
+tests/e2e/support/    Fixtures comunes y el sustituto de Firebase para las pruebas
+tests/server.js       Servidor estático que usan las pruebas
+playwright.config.js  Navegadores, servidor y reportes de las pruebas
 ```
 
-No requiere instalación ni compilación.
+La página no requiere instalación ni compilación; Node solo hace falta para las pruebas.
+
+## Pruebas
+
+Pruebas automáticas con [Playwright](https://playwright.dev) en Chromium, Firefox, WebKit y móviles (Pixel 7 y iPhone 14). Cubren navegación, idioma, tema, plan por fecha, kit, práctica (incluido el resultado por módulo), cuenta y accesibilidad (axe-core, WCAG 2.1 AA).
+
+```bash
+npm install
+npx playwright install        # descarga los navegadores (una sola vez)
+npm test                      # todo
+npm run test:chromium         # más rápido: unitarias + Chromium
+npm run test:ui               # modo interactivo
+npm run test:report           # abre el último reporte HTML
+```
+
+- Las pruebas **nunca tocan Firebase real**: los scripts de Firebase se sustituyen por `tests/e2e/support/firebase-mock.js` y cualquier otra petición externa se bloquea.
+- La fecha está fija (lunes 2 de marzo de 2026) y el azar tiene semilla, así cada corrida da el mismo resultado.
+- Si la página lanza un error de JavaScript, la prueba falla.
+- En GitHub Actions (`.github/workflows/tests.yml`) corren en cada push a `main`/`dev` y en cada pull request; el reporte queda como artefacto.
 
 ## Uso local
 
