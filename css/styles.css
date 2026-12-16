@@ -4,7 +4,7 @@
 
 :root{
   --bg:#f4f6f8; --surface:#ffffff; --fg:#17202b; --muted:#5a6878; --line:#dbe1e8;
-  --accent:#ad4e0b; --accent-soft:#fdeedf; --ok:#1f8a4c; --ok-soft:#e2f4e9; --bad:#c23b32; --bad-soft:#fbe7e5;
+  --accent:#ad4e0b; --accent-soft:#fdeedf; --ok:#1a7a42; --ok-soft:#e2f4e9; --bad:#c23b32; --bad-soft:#fbe7e5;
   --display:"Archivo",system-ui,sans-serif; --body:"Source Sans 3",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
