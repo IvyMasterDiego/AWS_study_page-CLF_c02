@@ -38,6 +38,7 @@ jobs:
         run: npm ci
 
       - name: Instalar navegador
+        timeout-minutes: 5
         run: npx playwright install --with-deps ${{ matrix.browser }}
 
       - name: Pruebas unitarias
