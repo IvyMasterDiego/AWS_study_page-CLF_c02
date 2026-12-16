@@ -325,6 +325,7 @@ const qModEl = document.getElementById("qMod");
 const PER_MOD = 5;
 let qMod = +store.get("clf-qmod") || 0;          /* 0 = todos los módulos */
 let round = [], qi = 0, score = 0, sel = [], answered = false, perm = null;   /* perm = orden mezclado de las opciones */
+let res = [];   /* resultado de cada pregunta respondida en la ronda: { i: índice en el banco, ok, sel } */
 
 const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -339,7 +340,7 @@ function newRound() {
   });
   round = shuffle(pick);
   store.set("clf-qlast", round);
-  qi = 0; score = 0; sel = []; answered = false; perm = null;
+  qi = 0; score = 0; sel = []; answered = false; perm = null; res = [];
 }
 
 function renderQFilter() {
@@ -376,9 +377,13 @@ function renderQ() {
     quizEl.innerHTML =
       `<div class="qhead"><span>${t("qResult")}</span><span>${t("qCount", round.length)}</span></div>` +
       `<div class="score">${score}/${round.length}</div>` +
+      `<p class="qpct">${t("qPct", pct, 100 - pct)}</p>` +
       `<p>${t(pct >= 80 ? "qHigh" : pct >= 70 ? "qMid" : "qLow")}</p>` +
+      (qMod ? "" : modBreakdown()) +
+      missedList() +
       `<div class="btnrow"><button class="btn" id="again">${t("qRestart")}</button></div>`;
     document.getElementById("again").onclick = restartQuiz;
+    quizEl.querySelectorAll(".mpractice").forEach(b => b.onclick = () => practiceModule(+b.dataset.m));
     return;
   }
 
@@ -441,7 +446,9 @@ function renderQ() {
 
   const answer = () => {
     answered = true;
-    if (showAnswer()) score++;
+    const ok = showAnswer();
+    if (ok) score++;
+    res[qi] = { i: round[qi], ok, sel: sel.slice() };
     quizEl.querySelector(".qhead span:last-child").textContent = t("qHits", score);
     document.getElementById("next").focus();
   };
@@ -458,6 +465,47 @@ function renderQ() {
   document.getElementById("next").onclick = () => { qi++; sel = []; answered = false; perm = null; renderQ(); };
   syncSel();
   if (answered) showAnswer();
+}
+
+/* Resultado por módulo (solo en la ronda de todos los módulos), del peor al mejor.
+   ≥80% bien · ≥60% reforzar un poco · menos, reforzar. */
+function modBreakdown() {
+  const Q = T().q, names = t("mods"), by = {};
+  res.forEach(r => {
+    const m = Q[r.i][4];
+    (by[m] = by[m] || { n: 0, ok: 0 }).n++;
+    if (r.ok) by[m].ok++;
+  });
+  const rows = Object.keys(by).map(m => ({ m: +m, ...by[m], pct: Math.round(by[m].ok / by[m].n * 100) }))
+    .sort((a, b) => a.pct - b.pct || a.m - b.m);
+  return `<h3 class="mhead">${t("qByMod")}</h3><ul class="mres">${rows.map(r => {
+    const lvl = r.pct >= 80 ? "good" : r.pct >= 60 ? "mid" : "low";
+    return `<li class="${lvl}">` +
+      `<div class="mname">${t("qModTag", r.m, names[r.m - 1])}</div>` +
+      `<div class="bar"><i style="width:${r.pct}%"></i></div>` +
+      `<div class="mstat"><span>${r.ok}/${r.n} · ${r.pct}%</span><b>${t("qLvl_" + lvl)}</b></div>` +
+      (lvl === "good" ? "" : `<button type="button" class="btn ghost mpractice" data-m="${r.m}">${t("qPracticeMod")}</button>`) +
+    `</li>`;
+  }).join("")}</ul>`;
+}
+
+/* Preguntas falladas de la ronda, con la correcta y la explicación */
+function missedList() {
+  const Q = T().q, miss = res.filter(r => r && !r.ok);
+  if (!miss.length) return "";
+  const L = oi => String.fromCharCode(65 + oi);
+  return `<h3 class="mhead">${t("qMissed", miss.length)}</h3><div class="missed">${miss.map(r => {
+    const [text, opts, correct, [why, , tip], mod] = Q[r.i];
+    const right = Array.isArray(correct) ? correct : [correct];
+    const fmt = list => list.map(oi => `${L(oi)}) ${opts[oi]}`).join(` ${t("qAnd")} `);
+    return `<details class="missq"><summary><span class="qtag">${t("qModTag", mod, t("mods")[mod - 1])}</span>${text}</summary>` +
+      `<div class="explain bad">` +
+        `<p><b>${t("qYours", r.sel.length)}</b> ${fmt(r.sel)}</p>` +
+        `<p><b>${t("qRightIs", right.length, fmt(right))}</b></p>` +
+        `<p><b>${t("qWhyOk", right.length)}</b> ${why}</p>` +
+        `<p class="qtip"><b>${t("qTip")}</b> ${tip}</p>` +
+      `</div></details>`;
+  }).join("")}</div>`;
 }
 
 newRound();

@@ -169,6 +169,11 @@ Cancel = use the ACCOUNT's progress.`,
     qTip: "Exam tip:",
     qRestart: "Restart with new questions",
     qAnd: "and",
+    qPct: (ok, bad) => `${ok}% correct · ${bad}% wrong`,
+    qByMod: "Result by module",
+    qLvl_good: "Good", qLvl_mid: "Review a bit", qLvl_low: "Needs review",
+    qPracticeMod: "Practice this module",
+    qMissed: n => n === 1 ? "The question you missed" : `The ${n} questions you missed`,
     qSession: (n, bank) => `This round: ${n} random questions from a bank of ${bank}. Restart to get different ones.`
   },
 
