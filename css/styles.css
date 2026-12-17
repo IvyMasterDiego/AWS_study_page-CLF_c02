@@ -122,6 +122,12 @@ ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .btn.ghost{background:none;color:var(--fg);border:1.5px solid var(--line)}
 .btn:disabled{opacity:.45;cursor:default}
 .score{font-family:var(--display);font-weight:800;font-size:44px;font-variant-numeric:tabular-nums}
+.grade{display:flex;flex-direction:column;gap:6px;border-left:4px solid var(--line);padding:4px 0 4px 12px}
+.grade .gnum{font-family:var(--display);font-weight:800;font-size:26px;font-variant-numeric:tabular-nums}
+.grade .gstat{font-weight:700}
+.grade p{margin:0}
+.grade.pass{border-left-color:var(--ok)} .grade.pass .gstat{color:var(--ok)}
+.grade.fail{border-left-color:var(--bad)} .grade.fail .gstat{color:var(--bad)}
 .qpct{font-family:var(--mono);font-size:14px;color:var(--muted);margin:-8px 0 0;font-variant-numeric:tabular-nums}
 .mhead{margin:8px 0 0;font-size:17px}
 ul.mres{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
