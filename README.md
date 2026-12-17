@@ -8,7 +8,7 @@ Página web para preparar el examen **AWS Certified Cloud Practitioner (CLF-C02)
 
 - **Plan:** plan de estudio por semanas y días, casillas de avance (se guardan en el navegador), explicación de cada tema, videos y enlaces oficiales.
 - **Kit:** hoja de repaso con buscador, pares de servicios que se confunden, planes de soporte, glosario español–inglés y consejos para el día del examen.
-- **Práctica:** preguntas estilo CLF-C02 con explicación.
+- **Práctica:** preguntas estilo CLF-C02 con explicación. Al terminar la ronda completa (65 preguntas) muestra una nota estimada en la escala de AWS (100–1000, se aprueba con 700), el resultado por módulo y las preguntas falladas.
 - Cuenta regresiva hasta el examen, botón de tema claro/oscuro y botón de idioma (ES / EN). El idioma inicial es el del navegador y se recuerda.
 
 ## Estructura

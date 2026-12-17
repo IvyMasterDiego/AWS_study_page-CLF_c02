@@ -376,6 +376,7 @@ function renderQ() {
     const pct = Math.round(score / round.length * 100);
     quizEl.innerHTML =
       `<div class="qhead"><span>${t("qResult")}</span><span>${t("qCount", round.length)}</span></div>` +
+      (qMod ? "" : gradeBlock(score, round.length)) +
       `<div class="score">${score}/${round.length}</div>` +
       `<p class="qpct">${t("qPct", pct, 100 - pct)}</p>` +
       `<p>${t(pct >= 80 ? "qHigh" : pct >= 70 ? "qMid" : "qLow")}</p>` +
@@ -465,6 +466,23 @@ function renderQ() {
   document.getElementById("next").onclick = () => { qi++; sel = []; answered = false; perm = null; renderQ(); };
   syncSel();
   if (answered) showAnswer();
+}
+
+/* Nota estimada como la del examen real (solo en la ronda de todos los módulos).
+   Escala de AWS: de 100 a 1000, se aprueba con 700. AWS no publica su fórmula: aquí es lineal,
+   nota = 100 + 900 × aciertos / total, así que 700 equivale a acertar 2/3 de las preguntas. */
+const GRADE_MIN = 100, GRADE_MAX = 1000, GRADE_PASS = 700;
+const gradeOf = (ok, n) => Math.round(GRADE_MIN + (GRADE_MAX - GRADE_MIN) * ok / n);
+const okToPass = n => Math.ceil(n * (GRADE_PASS - GRADE_MIN) / (GRADE_MAX - GRADE_MIN) - 1e-9);   /* 65 → 44 */
+
+function gradeBlock(ok, n) {
+  const need = okToPass(n), pass = ok >= need;
+  return `<div class="grade ${pass ? "pass" : "fail"}">` +
+    `<div class="gnum">${t("qGrade", gradeOf(ok, n), GRADE_MAX)}</div>` +
+    `<div class="gstat"><span aria-hidden="true">${pass ? "✓" : "✗"}</span> ${t(pass ? "qPass" : "qFail", GRADE_PASS)}</div>` +
+    `<p>${pass ? t("qSpare", ok - need) : t("qShort", need - ok)}</p>` +
+    `<p class="qhint">${t("qGradeNote")}</p>` +
+  `</div>`;
 }
 
 /* Resultado por módulo (solo en la ronda de todos los módulos), del peor al mejor.
