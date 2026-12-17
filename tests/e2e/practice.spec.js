@@ -62,6 +62,9 @@ test.describe("Práctica: preguntas", () => {
     await practice.answerAll(() => true);
     await expect(practice.score).toHaveText("65/65");
     await expect(practice.percent).toHaveText("100% de aciertos · 0% de fallos");
+    await expect(practice.gradeNumber).toHaveText("Nota estimada: 1000 / 1000");
+    await expect(practice.gradeStatus).toContainText("Aprobado (mínimo 700)");
+    await expect(practice.grade).toContainText("Te sobraron 21 preguntas sobre el mínimo para aprobar.");
     await expect(practice.quiz).toContainText("Vas listo para este nivel");
     await expect(practice.moduleRows).toHaveCount(13);
     await expect(practice.moduleRows.filter({ hasText: "Bien" })).toHaveCount(13);
@@ -75,6 +78,9 @@ test.describe("Práctica: preguntas", () => {
 
     await expect(practice.score).toHaveText("57/65");
     await expect(practice.percent).toHaveText("88% de aciertos · 12% de fallos");
+    await expect(practice.gradeNumber).toHaveText("Nota estimada: 889 / 1000");
+    await expect(practice.grade).toHaveClass(/pass/);
+    await expect(practice.grade).toContainText("Te sobraron 13 preguntas");
 
     /* Ordenado del peor al mejor */
     await expect(practice.moduleRows.first()).toContainText("Módulo 1");
@@ -101,6 +107,45 @@ test.describe("Práctica: preguntas", () => {
     await expect(firstMissed).toContainText("Pista para el examen:");
   });
 
+  test.describe("nota estimada (100 + 900 × aciertos / total, se aprueba con 700)", () => {
+    /* Módulos 1–8 bien (40 aciertos) y del módulo 9 las primeras `extra` */
+    const upTo = extra => (mod, n) => mod <= 8 || (mod === 9 && n <= extra);
+
+    test("40/65: no aprueba y dice cuántas faltaron", async ({ practice }) => {
+      await practice.answerAll(upTo(0));
+      await expect(practice.score).toHaveText("40/65");
+      await expect(practice.gradeNumber).toHaveText("Nota estimada: 654 / 1000");
+      await expect(practice.grade).toHaveClass(/fail/);
+      await expect(practice.gradeStatus).toContainText("No aprobado (mínimo 700)");
+      await expect(practice.grade).toContainText("Te faltaron 4 preguntas para aprobar.");
+      await expect(practice.grade).toContainText("Es una estimación");
+      /* Los mensajes de siempre siguen ahí */
+      await expect(practice.quiz).toContainText("Repasa los pares que se confunden");
+    });
+
+    test("43/65 queda a una pregunta (695)", async ({ practice }) => {
+      await practice.answerAll(upTo(3));
+      await expect(practice.gradeNumber).toHaveText("Nota estimada: 695 / 1000");
+      await expect(practice.grade).toHaveClass(/fail/);
+      await expect(practice.grade).toContainText("Te faltó 1 pregunta para aprobar.");
+    });
+
+    test("44/65 aprueba justo en el mínimo (709)", async ({ practice }) => {
+      await practice.answerAll(upTo(4));
+      await expect(practice.gradeNumber).toHaveText("Nota estimada: 709 / 1000");
+      await expect(practice.grade).toHaveClass(/pass/);
+      await expect(practice.grade).toContainText("Aprobaste justo en el mínimo");
+    });
+
+    test("se traduce al cambiar de idioma", async ({ app, practice }) => {
+      await practice.answerAll(upTo(0));
+      await app.setLanguage("en");
+      await expect(practice.gradeNumber).toHaveText("Estimated score: 654 / 1000");
+      await expect(practice.gradeStatus).toContainText("Fail (minimum 700)");
+      await expect(practice.grade).toContainText("You needed 4 more correct answers to pass.");
+    });
+  });
+
   test("'Practicar este módulo' abre una ronda solo de ese módulo", async ({ practice }) => {
     await practice.answerAll(mod => mod !== 5);
     await practice.moduleRow(5).getByRole("button", { name: "Practicar este módulo" }).click();
@@ -120,6 +165,7 @@ test.describe("Práctica: preguntas", () => {
     await expect(practice.score).toHaveText("4/5");
     await expect(practice.percent).toHaveText("80% de aciertos · 20% de fallos");
     await expect(practice.moduleRows).toHaveCount(0);
+    await expect(practice.grade).toHaveCount(0);   /* la nota solo sale en la ronda completa */
     await expect(practice.missed).toHaveCount(1);
     await expect(practice.quiz.getByRole("heading", { name: "La pregunta que fallaste" })).toBeVisible();
 

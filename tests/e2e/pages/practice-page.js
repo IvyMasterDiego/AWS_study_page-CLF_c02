@@ -23,6 +23,9 @@ class PracticePage {
 
     /* Pantalla de resultado */
     this.score = this.quiz.locator(".score");
+    this.grade = this.quiz.locator(".grade");
+    this.gradeNumber = this.grade.locator(".gnum");
+    this.gradeStatus = this.grade.locator(".gstat");
     this.percent = this.quiz.locator(".qpct");
     this.moduleRows = this.quiz.locator("ul.mres > li");
     this.missed = this.quiz.locator("details.missq");
